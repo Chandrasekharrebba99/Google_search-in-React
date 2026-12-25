@@ -6,7 +6,6 @@ import './index.css'
 class GoogleSuggestions extends Component {
   state = {
     searchInput: '',
-    suggestionsList: this.props,
   }
 
   updateSearchInput = value => {
@@ -23,15 +22,14 @@ class GoogleSuggestions extends Component {
 
   render() {
     const {searchInput} = this.state
-    const {suggestionsList} = this.state
+    const {suggestionsList = []} = this.props
 
-    const searchResults = suggestionsList.suggestionsList.filter(
+    const searchResults = suggestionsList.filter(
       eachSuggestion =>
         eachSuggestion.suggestion
           .toLowerCase()
-          .includes(searchInput.toLowerCase()),
+          .includes(searchInput.trim().toLowerCase()),
     )
-    console.log(searchResults)
 
     return (
       <div className="app-container">
@@ -52,10 +50,12 @@ class GoogleSuggestions extends Component {
                 type="search"
                 className="search-input"
                 placeholder="Search Google"
+                aria-label="Search suggestions"
                 onChange={this.onChangeSearchInput}
                 value={searchInput}
               />
             </div>
+            <p role="status">{searchResults.length === 0 ? 'No matching suggestions' : ''}</p>
             <ul className="suggestions-list">
               {searchResults.map(eachSuggestion => (
                 <SuggestionItem

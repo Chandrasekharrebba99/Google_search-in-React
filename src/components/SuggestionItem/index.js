@@ -14,11 +14,12 @@ const SuggestionItem = props => {
       <button
         type="button"
         className="arrow-button"
+        aria-label={'Use suggestion: ' + suggestion}
         onClick={onClickSuggestion}
       >
         <img
           src="https://assets.ccbp.in/frontend/react-js/diagonal-arrow-left-up.png"
-          alt="arrow"
+          alt=""
           className="arrow"
         />
       </button>
