@@ -1,7 +1,7 @@
 import './index.css'
 
 const SuggestionItem = props => {
-  const {suggestionDetails, updateSearchInput} = props
+  const {suggestionDetails, updateSearchInput, index, active} = props
   const {suggestion} = suggestionDetails
 
   const onClickSuggestion = () => {
@@ -9,8 +9,8 @@ const SuggestionItem = props => {
   }
 
   return (
-    <li className="suggestion-item">
-      <p className="suggestion-text">{suggestion}</p>
+    <li id={'suggestion-' + index} role="option" aria-selected={active} className="suggestion-item" style={active ? {backgroundColor: '#e8f0fe'} : undefined}>
+      <button type="button" className="suggestion-text" onClick={onClickSuggestion}>{suggestion}</button>
       <button
         type="button"
         className="arrow-button"
