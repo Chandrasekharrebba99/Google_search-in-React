@@ -1,6 +1,6 @@
 import {Component} from 'react'
 import SuggestionItem from '../SuggestionItem'
-import {nextActiveIndex} from '../../utils/navigation.mjs'
+import {nextActiveIndex, filterSuggestions} from '../../utils/navigation.mjs'
 
 import './index.css'
 
@@ -8,7 +8,7 @@ class GoogleSuggestions extends Component {
   state = {
     searchInput: '',
     activeIndex: -1,
-    dismissed: false,
+    dismissed: true,
   }
 
   updateSearchInput = value => {
@@ -30,7 +30,7 @@ class GoogleSuggestions extends Component {
   onSearchKeyDown = event => {
     const {searchInput, activeIndex} = this.state
     const {suggestionsList = []} = this.props
-    const results = suggestionsList.filter(item => item.suggestion.toLowerCase().includes(searchInput.trim().toLowerCase()))
+    const results = filterSuggestions(suggestionsList, searchInput)
     if (event.key === 'Escape') {
       this.setState({dismissed: true, activeIndex: -1})
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -46,12 +46,7 @@ class GoogleSuggestions extends Component {
     const {searchInput, activeIndex, dismissed} = this.state
     const {suggestionsList = []} = this.props
 
-    const searchResults = suggestionsList.filter(
-      eachSuggestion =>
-        eachSuggestion.suggestion
-          .toLowerCase()
-          .includes(searchInput.trim().toLowerCase()),
-    )
+    const searchResults = filterSuggestions(suggestionsList, searchInput)
 
     return (
       <div className="app-container">
@@ -76,13 +71,15 @@ class GoogleSuggestions extends Component {
                 role="combobox"
                 aria-expanded={!dismissed && searchResults.length > 0}
                 aria-controls="search-suggestions"
-                aria-activedescendant={!dismissed && activeIndex >= 0 ? 'suggestion-' + activeIndex : undefined}
+                aria-activedescendant={!dismissed && searchResults[activeIndex] ? 'suggestion-' + activeIndex : undefined}
+                onFocus={() => this.setState({dismissed: false})}
+                onBlur={() => this.setState({dismissed: true, activeIndex: -1})}
                 onKeyDown={this.onSearchKeyDown}
                 onChange={this.onChangeSearchInput}
                 value={searchInput}
               />
             </div>
-            <p role="status">{searchResults.length === 0 ? 'No matching suggestions' : ''}</p>
+            <p role="status">{!dismissed && searchResults.length === 0 ? 'No matching suggestions' : ''}</p>
             <ul id="search-suggestions" role="listbox" className="suggestions-list">
               {!dismissed && searchResults.map((eachSuggestion, index) => (
                 <SuggestionItem
